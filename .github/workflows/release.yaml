@@ -1,44 +1,73 @@
 name: Release
 
 on:
-  release:
-    types: [published]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Upload a new version to PyPI after qualification
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: sametime-pypi-release
   cancel-in-progress: false
 
 jobs:
+  checks:
+    name: Release checks
+    if: github.ref_type == 'tag'
+    uses: ./.github/workflows/ci.yml
+    with:
+      release-tag: ${{ github.ref_name }}
+      upload-distributions: true
+
   publish:
+    name: Publish to PyPI
+    if: inputs.publish && github.ref_type == 'tag' && github.ref_protected
+    needs: checks
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: pypi
       url: https://pypi.org/project/sametime/
     permissions:
-      contents: read
       id-token: write
-
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v5
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5
         with:
-          enable-cache: true
+          name: release-distributions
+          path: dist
+      - name: Verify qualified artifacts and refuse an existing registry version
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, re
+          from pathlib import Path
+          from urllib.error import HTTPError
+          from urllib.request import urlopen
 
-      - name: Set up Python
-        run: uv python install
-
-      - name: Build distributions
-        run: uv build
-
-      - name: Verify distributions
-        run: uvx twine check dist/*
-
-      - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+          path = Path("dist")
+          receipt = json.loads((path / "receipt.json").read_text())
+          files = list(path.glob("*.whl")) + list(path.glob("*.tar.gz"))
+          if len(files) != 2 or receipt["commit"] != os.environ["EXPECTED_SHA"] or {
+              p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files
+          } != receipt["sha256"]:
+              raise SystemExit("Artifact identity mismatch")
+          version = receipt["version"]
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) or os.environ["RELEASE_TAG"] != f"v{version}":
+              raise SystemExit("Expected matching immutable stable release tag")
+          try:
+              with urlopen(f"https://pypi.org/pypi/sametime/{version}/json", timeout=20):
+                  raise SystemExit("Version already exists on PyPI")
+          except HTTPError as exc:
+              if exc.code != 404:
+                  raise
+          (path / "receipt.json").unlink()
+          PY
+      - name: Publish verified distributions
+        uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # release/v1

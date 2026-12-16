@@ -2,7 +2,7 @@
 
 ## Local verification
 
-Use Python 3.14 and Evok 0.7.0 or later:
+Use Python 3.14 and Evok 0.8.0:
 
 ```sh
 ev install --group dev --locked-wheels .gitlab/native-wheels.lock

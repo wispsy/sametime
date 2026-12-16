@@ -58,6 +58,7 @@ jobs:
       - run: ev env verify
       - run: ev exec peaches check src tests
       - run: ev exec peaches lint src tests --profile wispsy-core-v1
+      - run: ev exec peaches test tests --backend unittest
       - name: Verify exact distributions and installed behavior
         env:
           RELEASE_TAG: ${{ inputs.release-tag }}

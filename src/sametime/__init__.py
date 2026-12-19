@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 import os
 from typing import cast
 
-__version__ = '0.1.0'
+__version__ = '0.1.1'
 
 __all__ = ['Outcome', 'thread_iter', 'thread_map', 'thread_outcomes', '__version__']
 

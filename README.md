@@ -1,13 +1,13 @@
 <table>
   <tr>
     <td valign="middle">
-      <img src="docs/assets/sametime-avatar.png" width="75" alt="sametime mark" />
+      <img src="https://raw.githubusercontent.com/wispsy/sametime/main/docs/assets/sametime-avatar.png" width="75" alt="sametime mark" />
     </td>
     <td valign="middle">
       <h1>sametime</h1>
-      <a href="docs/manual-verification.md"><img src="https://img.shields.io/badge/CI%20%F0%9F%8D%91-manual-737373" alt="CI: manual" /></a>
-      <a href="https://pypi.org/project/sametime/"><img src="https://img.shields.io/pypi/v/sametime" alt="PyPI version" /></a>
-      <a href="#quickstart"><img src="https://img.shields.io/badge/Python-3.14%2B-blue" alt="Python 3.14+" /></a>
+      <a href="https://github.com/wispsy/sametime/actions/workflows/ci.yml"><img src="https://img.shields.io/badge/CI%20%F0%9F%8D%91-private-blue" alt="CI 🍑 | private" /></a>
+      <a href="https://pypi.org/project/sametime/"><img src="https://img.shields.io/pypi/v/sametime" alt="pypi | version" /></a>
+      <a href="#quickstart"><img src="https://img.shields.io/badge/python-3.14%2B-blue" alt="python | 3.14+" /></a>
     </td>
   </tr>
 </table>
@@ -64,11 +64,11 @@ with thread_outcomes(int, ['10', 'invalid', '30'], max_pending=2) as results:
 
 ## Documentation
 
-See [docs/api.md](docs/api.md) for full API details, threading guarantees, and design considerations.
+See [docs/api.md](https://github.com/wispsy/sametime/blob/main/docs/api.md) for full API details, threading guarantees, and design considerations.
 
 ## Development
 
-Use [Evok](https://pypi.org/project/evok/) and the [local verification commands](docs/manual-verification.md#local-verification).
+Use [Evok](https://pypi.org/project/evok/) and the [local verification commands](https://github.com/wispsy/sametime/blob/main/docs/manual-verification.md#local-verification).
 The test suite uses standard-library unittest under Peaches; no runtime dependency is added.
 
 ## License
